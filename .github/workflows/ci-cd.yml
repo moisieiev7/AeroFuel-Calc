@@ -1,0 +1,54 @@
+name: AeroFuel Calc CI/CD
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Print author information
+        shell: bash
+        run: |
+          echo "============================================"
+          echo "Project: AeroFuel Calc"
+          echo "Author: Мойсєєв Олександр Сергійович"
+          echo "Group: КВ-41, КПІ ім. Ігоря Сікорського"
+          echo "GitHub: ${{ github.actor }}"
+          echo "Commit: ${{ github.sha }}"
+          echo "============================================"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run unit tests
+        run: python -m unittest test_calculator.py -v
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      - name: Build application executable
+        run: pyinstaller --onefile --windowed --name AeroFuelCalc main.py
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: AeroFuel Calc v1.0.${{ github.run_number }}
+          body: |
+            Автоматична збірка та публікація релізу застосунку **AeroFuel Calc**.
+            - **Автор:** Мойсєєв Олександр Сергійович (гр. КВ-41)
+            - **Коміт:** `${{ github.sha }}`
+            - **Зібраний артефакт:** `AeroFuelCalc.exe`
+          files: dist/AeroFuelCalc.exe
